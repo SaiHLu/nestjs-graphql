@@ -61,3 +61,7 @@ input CreateCoffeeInput {
   flavors: [String!]!
   type: CoffeeType!
 }
+
+type Subscription {
+  coffeeAdded: Coffee!
+}

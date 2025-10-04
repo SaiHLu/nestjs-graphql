@@ -5,6 +5,7 @@ import { Coffee } from './entities/coffee.entity';
 import { Repository } from 'typeorm';
 import { UserInputError } from '@nestjs/apollo';
 import { Flavor } from './entities/flavor.entity';
+import { PubSub } from 'graphql-subscriptions';
 
 @Injectable()
 export class CoffeesService {
@@ -13,6 +14,7 @@ export class CoffeesService {
     private readonly coffeeRepository: Repository<Coffee>,
     @InjectRepository(Flavor)
     private readonly flavorRepository: Repository<Flavor>,
+    private readonly pubSub: PubSub,
   ) {}
 
   async findAll() {
@@ -40,7 +42,9 @@ export class CoffeesService {
       flavors,
     });
 
-    return this.coffeeRepository.save(coffee);
+    const newCoffeeEntity = await this.coffeeRepository.save(coffee);
+    this.pubSub.publish('coffeeAdded', { coffeeAdded: newCoffeeEntity });
+    return newCoffeeEntity;
   }
 
   async update(id: number, updateCoffeeInput: CreateCoffeeInput) {
