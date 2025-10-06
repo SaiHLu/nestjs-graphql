@@ -53,6 +53,7 @@ type Mutation {
   createCoffee(createCoffeeInput: CreateCoffeeInput!): Coffee!
   updateCoffee(id: ID!, updateCoffeeInput: CreateCoffeeInput!): Coffee!
   removeCoffee(id: ID!): Coffee!
+  triggerMessage(message: String!, roomId: String!): String!
 }
 
 input CreateCoffeeInput {
@@ -64,4 +65,5 @@ input CreateCoffeeInput {
 
 type Subscription {
   coffeeAdded: Coffee!
+  sendMessage(roomId: String!): String!
 }

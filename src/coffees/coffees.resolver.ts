@@ -10,13 +10,13 @@ import { Coffee } from './entities/coffee.entity';
 import { ParseIntPipe } from '@nestjs/common';
 import { CreateCoffeeInput } from './dto/create-coffee.input';
 import { CoffeesService } from './coffees.service';
-import { PubSub } from 'graphql-subscriptions';
+import { RedisPubSubService } from 'src/pub-sub/services/pub-sub.service';
 
 @Resolver()
 export class CoffeesResolver {
   constructor(
     private readonly coffeesService: CoffeesService,
-    private readonly pubSub: PubSub,
+    private readonly pubSub: RedisPubSubService,
   ) {}
 
   @Query(() => [Coffee], {
@@ -53,6 +53,24 @@ export class CoffeesResolver {
 
   @Subscription(() => Coffee)
   async coffeeAdded() {
-    return this.pubSub.asyncIterableIterator('coffeeAdded');
+    return this.pubSub.asyncIterator('coffeeAdded');
+  }
+
+  @Mutation(() => String)
+  async triggerMessage(
+    @Args('message') message: string,
+    @Args('roomId') roomId: string,
+  ) {
+    this.pubSub.publish('sendMessage', { sendMessage: message, roomId });
+    return message;
+  }
+
+  @Subscription(() => String, {
+    filter: (payload, variables) => {
+      return payload?.roomId === variables.roomId;
+    },
+  })
+  async sendMessage(@Args('roomId') roomId: string) {
+    return this.pubSub.asyncIterator('sendMessage');
   }
 }

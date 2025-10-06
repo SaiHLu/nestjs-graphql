@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PubSub } from 'graphql-subscriptions';
+import { RedisPubSubService } from './services/pub-sub.service';
 
 @Module({
-  providers: [PubSub],
-  exports: [PubSub],
+  providers: [RedisPubSubService],
+  exports: [RedisPubSubService],
 })
 export class PubSubModule {}

@@ -5,7 +5,7 @@ import { Coffee } from './entities/coffee.entity';
 import { Repository } from 'typeorm';
 import { UserInputError } from '@nestjs/apollo';
 import { Flavor } from './entities/flavor.entity';
-import { PubSub } from 'graphql-subscriptions';
+import { RedisPubSubService } from 'src/pub-sub/services/pub-sub.service';
 
 @Injectable()
 export class CoffeesService {
@@ -14,7 +14,7 @@ export class CoffeesService {
     private readonly coffeeRepository: Repository<Coffee>,
     @InjectRepository(Flavor)
     private readonly flavorRepository: Repository<Flavor>,
-    private readonly pubSub: PubSub,
+    private readonly pubSub: RedisPubSubService,
   ) {}
 
   async findAll() {
